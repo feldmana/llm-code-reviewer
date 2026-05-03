@@ -10,38 +10,73 @@ public class ReviewService {
         this.llm = llm;
     }
 
+    // =========================
+    // FULL FILE REVIEW
+    // =========================
     public String reviewFile(String fileName, String code) {
 
         String prompt = """
-            You are a senior Java backend engineer performing code review.
+                You are a senior Java backend engineer.
 
-            Analyze the following file and return structured feedback.
+                Analyze the following file.
 
-            FILE NAME:
-            %s
+                FILE: %s
 
-            CODE:
-            %s
+                CODE:
+                %s
 
-            OUTPUT FORMAT (IMPORTANT):
+                OUTPUT:
+                1. File Description (what it does)
+                2. Bugs / Issues
+                3. Design Problems
+                4. Performance Issues
+                5. Recommendations to improve
+                """.formatted(fileName, code);
 
-            1. FILE DESCRIPTION
-            - What this file does
-            - Its responsibility in the system
+        return llm.ask("llama3", prompt);
+    }
 
-            2. CODE REVIEW
-            - Bugs
-            - Design issues
-            - Code smells
-            - Performance issues
+    // =========================
+    // DIFF-ONLY REVIEW
+    // =========================
+    public String reviewRaw(String diff) {
 
-            3. RECOMMENDATIONS
-            - How to improve it
-            - Refactoring suggestions
-            - Best practices improvements
+        String prompt = """
+                You are a senior software engineer reviewing a git diff.
 
-            Keep it clear and structured.
-            """.formatted(fileName, code);
+                Focus only on CHANGES.
+
+                DIFF:
+                %s
+
+                OUTPUT:
+                1. What changed
+                2. Potential bugs introduced
+                3. Design impact
+                4. Recommendations
+                """.formatted(diff);
+
+        return llm.ask("llama3", prompt);
+    }
+
+    // =========================
+    // SMART DIFF (context-aware)
+    // =========================
+    public String reviewSmart(String diffWithContext) {
+
+        String prompt = """
+                You are a senior Java engineer.
+
+                This is a SMART DIFF (includes context + changes).
+
+                %s
+
+                OUTPUT:
+                1. Summary of change
+                2. Why it matters
+                3. Risks introduced
+                4. Improvements / refactoring suggestions
+                """.formatted(diffWithContext);
 
         return llm.ask("llama3", prompt);
     }
